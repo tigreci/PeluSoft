@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.tigreci.pelusoft.ui.MainController">
+
+    <top>
+        <VBox>
+            <MenuBar>
+                <menus>
+                    <Menu text="Archivo">
+                        <items>
+                            <MenuItem text="Salir" onAction="#onExit" />
+                        </items>
+                    </Menu>
+                    <Menu text="Editar" />
+                    <Menu text="Sincronización">
+                        <items>
+                            <MenuItem text="Sincronizar ahora" onAction="#onSync" />
+                        </items>
+                    </Menu>
+                    <Menu text="Ayuda">
+                        <items>
+                            <MenuItem text="Acerca de" onAction="#onAbout" />
+                        </items>
+                    </Menu>
+                </menus>
+            </MenuBar>
+            <ToolBar>
+                <Button text="Nuevo Cliente" onAction="#onNewClient" />
+                <Button text="Nueva Cita" onAction="#onNewAppointment" />
+                <Button text="Inventario" onAction="#onOpenInventory" />
+                <Button text="Sincronizar" onAction="#onSync" />
+            </ToolBar>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane>
+            <tabs>
+                <Tab text="Clientes">
+                    <AnchorPane>
+                        <!-- TableView placeholder -->
+                        <TableView fx:id="clientsTable" prefWidth="800" prefHeight="600" />
+                    </AnchorPane>
+                </Tab>
+                <Tab text="Citas">
+                    <AnchorPane>
+                        <TableView fx:id="appointmentsTable" prefWidth="800" prefHeight="600" />
+                    </AnchorPane>
+                </Tab>
+                <Tab text="Inventario">
+                    <AnchorPane>
+                        <TableView fx:id="inventoryTable" prefWidth="800" prefHeight="600" />
+                    </AnchorPane>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding:8;">
+            <Label fx:id="statusLabel" text="Estado: Desconocido" />
+        </HBox>
+    </bottom>
+
+</BorderPane>
+

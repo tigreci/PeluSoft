@@ -1,0 +1,18 @@
+/* estilos básicos PeluSoft */
+
+.table-view {
+    -fx-font-size: 12px;
+}
+
+.button {
+    -fx-padding: 6 10 6 10;
+}
+
+.sync-ok {
+    -fx-background-color: #dff0d8;
+}
+
+.sync-fail {
+    -fx-background-color: #f2dede;
+}
+

@@ -1,0 +1,8 @@
+target/
+*.db
+*.log
+*.keystore
+/.idea
+*.iml
+/*.class
+

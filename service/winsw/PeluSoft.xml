@@ -1,0 +1,11 @@
+<service>
+  <id>PeluSoft</id>
+  <name>PeluSoft</name>
+  <description>PeluSoft desktop application wrapped as Windows service via WinSW</description>
+  <executable>java</executable>
+  <arguments>-Dpelusoft.home="%BASE%" -jar "%BASE%\PeluSoft.jar"</arguments>
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll" />
+  <onfailure action="restart"/>
+</service>
+
