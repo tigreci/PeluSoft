@@ -1,21 +1,15 @@
 package com.tigreci.pelusoft.security;
 
-import com.sun.jna.Memory;
-import com.sun.jna.Native;
 import com.sun.jna.Pointer;
-import com.sun.jna.Structure;
 import com.sun.jna.platform.win32.Crypt32;
 import com.sun.jna.platform.win32.Kernel32;
-import com.sun.jna.platform.win32.WinDef;
-import com.sun.jna.ptr.PointerByReference;
+import com.sun.jna.platform.win32.Kernel32Util;
+import com.sun.jna.platform.win32.WinCrypt;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Base64;
-import java.util.List;
 
 /**
  * DPAPIHelper using JNA to call CryptUnprotectData on Windows.
@@ -66,20 +60,35 @@ public final class DPAPIHelper {
         }
     }
 
-    private static byte[] decryptDpapi(byte[] protectedBlob) throws Exception {
+    private static byte[] decryptDpapi(byte[] protectedBlob) {
         // Prepare DATA_BLOB for input
-        Crypt32.DATA_BLOB inBlob = new Crypt32.DATA_BLOB(protectedBlob);
-        Crypt32.DATA_BLOB outBlob = new Crypt32.DATA_BLOB();
-        boolean res = Crypt32.INSTANCE.CryptUnprotectData(inBlob, (PointerByReference) null, null, null, null, 0, outBlob);
+        // DATA_BLOB is the Win32 structure used by CryptProtectData / CryptUnprotectData:
+        // - cbData (DWORD) length of the buffer
+        // - pbData (BYTE*) pointer to the data buffer
+        // JNA provides a mapping as WinCrypt.DATA_BLOB which helps marshalling the bytes to native code.
+        WinCrypt.DATA_BLOB inBlob = new WinCrypt.DATA_BLOB(protectedBlob);
+        WinCrypt.DATA_BLOB outBlob = new WinCrypt.DATA_BLOB();
+        boolean res;
+        try {
+            // Pass null for optional parameters. If this is not Windows or JNA is missing
+            // the native call will throw UnsatisfiedLinkError / NoClassDefFoundError.
+            res = Crypt32.INSTANCE.CryptUnprotectData(inBlob, null, null, null, null, 0, outBlob);
+        } catch (UnsatisfiedLinkError | NoClassDefFoundError e) {
+            // Native library not available or running on non-Windows platform
+            throw new IllegalStateException("Native call to CryptUnprotectData failed - ensure you're running on Windows with JNA on the classpath", e);
+        }
         if (!res) {
             int err = Kernel32.INSTANCE.GetLastError();
-            throw new IllegalStateException("CryptUnprotectData failed, Win32 error=" + err);
+            String winMsg = Kernel32Util.formatMessageFromLastErrorCode(err);
+            throw new IllegalStateException("CryptUnprotectData failed, Win32 error=" + err + " - " + winMsg);
         }
         try {
             Pointer p = outBlob.pbData;
-            int len = outBlob.cbData.intValue();
-            byte[] data = p.getByteArray(0, len);
-            return data;
+            int len = outBlob.cbData; // WinCrypt.DATA_BLOB.cbData is an int in JNA
+            if (p == null || len <= 0) {
+                throw new IllegalStateException("CryptUnprotectData returned empty data (pbData=null or length=" + len + ")");
+            }
+            return p.getByteArray(0, len);
         } finally {
             if (outBlob.pbData != null) {
                 Kernel32.INSTANCE.LocalFree(outBlob.pbData);
